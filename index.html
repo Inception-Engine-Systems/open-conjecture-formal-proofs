@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Open Conjecture Formal Proofs — Lean 4.36.0</title>
+  <meta name="description" content="Machine-checked Lean 4.36.0 proofs and disproofs targeting open conjectures across Written on the Wall II, TxGraffiti, OEIS, and Erdos Problems." />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #121620;
+      --border: #232a3a;
+      --text: #e8ecf4;
+      --muted: #98a3b8;
+      --accent: #67e8f9;
+      --ok: #34d399;
+      --tag-bg: rgba(103, 232, 249, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #131c2e 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 24px 72px; }
+    header { margin-bottom: 36px; border-bottom: 1px solid var(--border); padding-bottom: 28px; }
+    .eyebrow {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; }
+    .sub { color: var(--muted); max-width: 780px; margin: 0 0 20px; font-size: 16px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 10px; }
+    .badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; padding: 6px 10px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    }
+    .badge.ok { border-color: rgba(52, 211, 153, 0.45); color: var(--ok); }
+    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .btn {
+      display: inline-block; text-decoration: none; font-size: 14px; font-weight: 600;
+      padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border);
+      color: var(--text); background: var(--panel); transition: border-color 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); color: #071018; border-color: var(--accent); }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 18px; }
+    .filter-btn {
+      cursor: pointer; font-size: 13px; padding: 7px 13px; border-radius: 999px;
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+    }
+    .filter-btn.active, .filter-btn:hover {
+      border-color: var(--accent); color: var(--text); background: var(--tag-bg);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      background: var(--tag-bg); color: var(--accent);
+    }
+    .kind { font-size: 12px; color: var(--ok); font-weight: 600; }
+    .decl {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px; color: var(--text); word-break: break-word;
+    }
+    .desc { font-size: 14px; color: var(--muted); margin: 0; }
+    section.kernels {
+      margin-top: 40px; padding: 24px; border-radius: 12px;
+      background: var(--panel); border: 1px solid var(--border);
+    }
+    section.kernels h2 { margin: 0 0 12px; font-size: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; color: var(--accent);
+    }
+    footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Lean 4.36.0 &middot; Mathlib v4.36.0 &middot; Apache-2.0</div>
+      <h1>Open Conjecture Formal Proofs</h1>
+      <p class="sub">
+        Self-contained Mathlib-only formal disproofs, infinite counterexample families, universal
+        structural bounds, and number-theoretic obstructions verified across three independent
+        Lean kernels using only the three standard axioms (<code>propext</code>,
+        <code>Classical.choice</code>, <code>Quot.sound</code>).
+      </p>
+      <div class="badges">
+        <span class="badge ok">0 sorry &middot; 0 native_decide</span>
+        <span class="badge ok">Lean 4.36.0 Comparator PASS</span>
+        <span class="badge ok">con-ron v4.37.0-rc2 (--verified) PASS</span>
+        <span class="badge ok">nanoda_bin v4.36.0 PASS</span>
+        <span class="badge">Commit a8981e3</span>
+      </div>
+      <div class="links">
+        <a class="btn primary" href="https://github.com/Inception-Engine-Systems/open-conjecture-formal-proofs">View Repository</a>
+        <a class="btn" href="https://github.com/Inception-Engine-Systems/open-conjecture-formal-proofs/actions/runs/52662057192">3-Kernel Preflight CI</a>
+        <a class="btn" href="https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/52663144103">Palomar Verification Run</a>
+        <a class="btn" href="https://github.com/google-deepmind/formal-conjectures/pull/12913">DeepMind PR #12913</a>
+      </div>
+    </header>
+
+    <div class="filters" role="group" aria-label="Filter theorems by collection">
+      <button class="filter-btn active" data-filter="all">All 9 Theorems</button>
+      <button class="filter-btn" data-filter="WOWII">Written on the Wall II</button>
+      <button class="filter-btn" data-filter="TxGraffiti">TxGraffiti</button>
+      <button class="filter-btn" data-filter="OEIS">OEIS</button>
+      <button class="filter-btn" data-filter="Erdos">Erdos Problems</button>
+    </div>
+
+    <main class="grid" id="grid"></main>
+
+    <section class="kernels">
+      <h2>Independent Multi-Kernel Verification Ledger</h2>
+      <table>
+        <thead>
+          <tr><th>Checker</th><th>Toolchain / Release</th><th>Scope</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>lake comparator</code> &amp; <code>leanchecker</code></td><td>Lean 4.36.0</td><td>Challenge/Solution parity &amp; fresh kernel replay</td><td style="color:var(--ok)">PASS</td></tr>
+          <tr><td><code>con-ron --verified</code></td><td>Maintainer-pinned v4.37.0-rc2</td><td>9,179 exported declarations in verified mode</td><td style="color:var(--ok)">PASS</td></tr>
+          <tr><td><code>nanoda_bin</code></td><td>Lean 4.36.0 bundled</td><td>Independent Rust typechecker, strict 3-axiom ceiling</td><td style="color:var(--ok)">PASS</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      Published under Apache-2.0 by Justin Aharoni &middot;
+      <a href="https://github.com/Inception-Engine-Systems/open-conjecture-formal-proofs/blob/main/Challenge.lean">Challenge.lean</a> &middot;
+      <a href="https://github.com/Inception-Engine-Systems/open-conjecture-formal-proofs/blob/main/Solution.lean">Solution.lean</a> &middot;
+      <a href="https://github.com/Inception-Engine-Systems/open-conjecture-formal-proofs/blob/main/formalization.yaml">formalization.yaml</a>
+    </footer>
+  </div>
+
+  <script>
+    const theorems = [
+      {
+        group: "WOWII",
+        kind: "Complete Disproof",
+        decl: "OpenConjectureProofs.not_wow2_conjecture402",
+        desc: "Refutes Written on the Wall II Conjecture 402 via a 13-vertex connected friendship-clique bridge witness with gamma_2 = 5 > 4 = 2(0 + 0 + 2)."
+      },
+      {
+        group: "WOWII",
+        kind: "Infinite Family",
+        decl: "OpenConjectureProofs.wow2Family_unbounded_domination_gap",
+        desc: "Constructs connected graphs wow2Family m (m >= 1) keeping totalDominationNumber <= 2 while forcing kDominationNumber 2 >= m + 1."
+      },
+      {
+        group: "TxGraffiti",
+        kind: "Partial Regime",
+        decl: "OpenConjectureProofs.tx_graffiti_conjecture_3_deg_one",
+        desc: "Proves i(G) <= mu*(G) unconditionally for every finite 1-regular simple graph."
+      },
+      {
+        group: "TxGraffiti",
+        kind: "Universal Bound",
+        decl: "OpenConjectureProofs.tx_graffiti_3_universal_ratio_bound",
+        desc: "Proves r * i(G) <= (2r - 1) * mu*(G) across all finite r-regular simple graphs (r >= 1)."
+      },
+      {
+        group: "WOWII",
+        kind: "Partial Regime",
+        decl: "OpenConjectureProofs.wow2_392e_of_minDegree_one_and_konig",
+        desc: "Proves WOWII Conjecture 392e in the Konig minimum-degree-1 regime, covering all nontrivial finite trees and delta = 1 bipartite graphs."
+      },
+      {
+        group: "OEIS",
+        kind: "Obstruction",
+        decl: "OpenConjectureProofs.oeis_a76495_prime_power_obstruction",
+        desc: "Proves sigma_1(p^k) mod p^k != 5 for every prime p and natural exponent k."
+      },
+      {
+        group: "Erdos",
+        kind: "Known Frontier",
+        decl: "OpenConjectureProofs.erdos_849_frontier_t_le_four",
+        desc: "Proves all four known binomial multiplicity levels 1 <= t <= 4 via a in {2, 6, 120, 3003}."
+      },
+      {
+        group: "Erdos",
+        kind: "Partial + Witnesses",
+        decl: "OpenConjectureProofs.erdos_1094_k_one_and_two_zero_exceptions",
+        desc: "Proves zero exceptions for k in {1, 2} across all n >= 2k and certifies sporadic exceptions (7, 3) and (13, 4)."
+      },
+      {
+        group: "Erdos",
+        kind: "Partial + Reduction",
+        decl: "OpenConjectureProofs.erdos_383_k0_and_k1_pell_reduction",
+        desc: "Proves k = 0 unconditionally and establishes the exact negative-Pell reduction p^2 + 1 = 2y^2 at k = 1."
+      }
+    ];
+
+    const grid = document.getElementById("grid");
+    function render(filter) {
+      grid.innerHTML = "";
+      theorems
+        .filter(t => filter === "all" || t.group === filter)
+        .forEach(t => {
+          const el = document.createElement("article");
+          el.className = "card";
+          el.innerHTML = `
+            <div class="card-top">
+              <span class="pill">${t.group}</span>
+              <span class="kind">${t.kind}</span>
+            </div>
+            <div class="decl">${t.decl}</div>
+            <p class="desc">${t.desc}</p>
+          `;
+          grid.appendChild(el);
+        });
+    }
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        render(btn.dataset.filter);
+      });
+    });
+    render("all");
+  </script>
+</body>
+</html>
