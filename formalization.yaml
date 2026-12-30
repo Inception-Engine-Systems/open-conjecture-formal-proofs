@@ -1,0 +1,160 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Open Conjecture Formal Proofs (WOWII 402 Unbounded Family, TxGraffiti 3, WOWII 392e, OEIS A076495, Erdos 849/1094/383)"
+  description: >-
+    Lean 4.36.0 machine-checked proofs and disproofs targeting open research problems from
+    Written on the Wall II (Graffiti.pc), TxGraffiti, OEIS, and Erdos Problems. Highlights
+    include a 13-vertex refutation of WOWII Conjecture 402 together with an infinite parametric
+    connected graph family exhibiting unbounded 2-domination growth under constant total domination
+    (gamma_t <= 2, gamma_2 >= m + 1), a universal factor-2 ratio theorem r*i(G) <= (2r-1)*mu*(G)
+    for TxGraffiti Conjecture 3 across all r-regular graphs, a proof of WOWII Conjecture 392e in
+    the Konig delta=1 regime, a complete prime-power obstruction for OEIS A076495, and structural
+    results on Erdos Problems 849, 1094, and 383.
+  authors:
+    - "Justin Aharoni"
+  responsible_maintainers:
+    - "Justin Aharoni"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.NT"
+  msc2020:
+    - "05C69"
+    - "05C70"
+    - "11A25"
+    - "11B65"
+
+sources:
+  - title: "Infinite unbounded-deficit counterexample family to Written on the Wall II Conjecture 402 and companion structural theorems"
+    type: "original-proof"
+    relationship: "other"
+    note: "Original formal disproof, infinite parametric family wow2Family m, and companion universal bounds proved directly in Lean 4."
+  - title: "Written on the Wall II: Conjectures of Graffiti.pc"
+    authors:
+      - "Ermelinda DeLaVina"
+    id: "https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/index.html"
+    type: "web post"
+    location: "Conjectures 402 and 392e"
+    relationship: "background"
+  - title: "TxGraffiti: Automated Conjecturing on Independent Domination and Saturation Numbers"
+    id: "https://arxiv.org/abs/2507.17780"
+    type: "article"
+    location: "Conjecture 3"
+    relationship: "background"
+  - title: "OEIS A076495: Smallest x such that sigma(x) mod x = n"
+    id: "https://oeis.org/A076495"
+    type: "web post"
+    relationship: "background"
+  - title: "Erdos Problems"
+    contributors:
+      - name: "Thomas Bloom"
+        role: "editor"
+    id: "https://www.erdosproblems.com/"
+    type: "web post"
+    location: "Problems 383, 849, and 1094"
+    relationship: "background"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures"
+    relationship: "other"
+    note: "Graph invariant definitions match FormalConjecturesForMathlib; targets open conjectures curated in formal-conjectures."
+
+status:
+  scope: >-
+    Proves all 9 declarations listed in comparator.json without sorry or native_decide using only
+    propext, Classical.choice, and Quot.sound. The WOWII Conjecture 402 refutation is complete
+    (both a 13-vertex counterexample and an infinite unbounded-gap family); TxGraffiti 3, WOWII
+    392e, OEIS A076495, and Erdos 849/1094/383 are complete proofs of the exact stated partial
+    cases, universal bounds, and obstructions rather than full resolutions of those remaining
+    open conjectures.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Antigravity"
+      tool_setup: "Lean 4.36.0, Mathlib v4.36.0, leanchecker --fresh, Python witness synthesis, and GitHub Actions Palomar preflight"
+      cost:
+        wall_time: "1 day"
+        spend_usd: "subscription-based"
+        hardware: "local workstation"
+      prompting_notes: "Iterative Python counterexample search followed by Lean 4 tactic proof synthesis and strict axiom/kernel checking."
+  spend_usd: "subscription-based"
+  notes: "Human-directed problem selection and statement auditing paired with agentic Lean 4 formalization and independent kernel checks."
+
+fidelity:
+  divergences: >-
+    Definitions of kDominationNumber, totalDominationNumber, indepDominationNumber, and
+    saturationNumber are reproduced verbatim in OpenConjectureProofs.Defs to keep the repository
+    self-contained on Mathlib v4.36.0 without external dependencies. Partial-regime and universal
+    ratio theorems are explicitly stated as such in Challenge.lean.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Justin Aharoni"
+  notes: >-
+    Verified with lake build, leanchecker --fresh, axiom inspection (#print axioms strictly within
+    propext, Classical.choice, Quot.sound), and the Palomar reusable Comparator workflow.
+
+alignment:
+  namespace: "OpenConjectureProofs"
+  statements:
+    - source: "WOWII Conjecture 402"
+      lean: "OpenConjectureProofs.not_wow2_conjecture402"
+      module: "Solution"
+      status: "proved"
+      note: "Complete disproof via 13-vertex connected witness."
+    - source: "WOWII Conjecture 402 unbounded gap"
+      lean: "OpenConjectureProofs.wow2Family_unbounded_domination_gap"
+      module: "Solution"
+      status: "proved"
+      note: "Infinite connected family with gamma_t <= 2 and gamma_2 >= m + 1 for all m >= 1."
+    - source: "TxGraffiti Conjecture 3 (1-regular case)"
+      lean: "OpenConjectureProofs.tx_graffiti_conjecture_3_deg_one"
+      module: "Solution"
+      status: "partial"
+      note: "Complete proof for all 1-regular finite graphs."
+    - source: "TxGraffiti Conjecture 3 (universal ratio bound)"
+      lean: "OpenConjectureProofs.tx_graffiti_3_universal_ratio_bound"
+      module: "Solution"
+      status: "partial"
+      note: "Proves r * i(G) <= (2r - 1) * mu*(G) for all r-regular finite graphs (r >= 1)."
+    - source: "WOWII Conjecture 392e (Konig delta = 1 regime)"
+      lean: "OpenConjectureProofs.wow2_392e_of_minDegree_one_and_konig"
+      module: "Solution"
+      status: "partial"
+      note: "Covers all nontrivial finite trees and minimum-degree-1 bipartite graphs."
+    - source: "OEIS A076495 (prime powers)"
+      lean: "OpenConjectureProofs.oeis_a76495_prime_power_obstruction"
+      module: "Solution"
+      status: "partial"
+      note: "Proves sigma_1(p^k) mod p^k != 5 for every prime p and exponent k."
+    - source: "Erdos Problem 849 (t <= 4 frontier)"
+      lean: "OpenConjectureProofs.erdos_849_frontier_t_le_four"
+      module: "Solution"
+      status: "partial"
+      note: "Proves all four known cases 1 <= t <= 4 via a in {2, 6, 120, 3003}."
+    - source: "Erdos Problem 1094 (k = 1, 2 and sporadic exceptions)"
+      lean: "OpenConjectureProofs.erdos_1094_k_one_and_two_zero_exceptions"
+      module: "Solution"
+      status: "partial"
+      note: "Proves zero exceptions for k in {1, 2} and certifies (7, 3) and (13, 4)."
+    - source: "Erdos Problem 383 (k = 0 and k = 1 negative-Pell reduction)"
+      lean: "OpenConjectureProofs.erdos_383_k0_and_k1_pell_reduction"
+      module: "Solution"
+      status: "partial"
+      note: "Proves k = 0 unconditionally and the negative-Pell reduction at k = 1."
+
+acknowledgements: "Built with Lean 4.36.0 and Mathlib v4.36.0."

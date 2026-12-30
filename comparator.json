@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OpenConjectureProofs.not_wow2_conjecture402",
+    "OpenConjectureProofs.wow2Family_unbounded_domination_gap",
+    "OpenConjectureProofs.tx_graffiti_conjecture_3_deg_one",
+    "OpenConjectureProofs.tx_graffiti_3_universal_ratio_bound",
+    "OpenConjectureProofs.wow2_392e_of_minDegree_one_and_konig",
+    "OpenConjectureProofs.oeis_a76495_prime_power_obstruction",
+    "OpenConjectureProofs.erdos_849_frontier_t_le_four",
+    "OpenConjectureProofs.erdos_1094_k_one_and_two_zero_exceptions",
+    "OpenConjectureProofs.erdos_383_k0_and_k1_pell_reduction"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
