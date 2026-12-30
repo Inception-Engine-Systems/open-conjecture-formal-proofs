@@ -126,27 +126,68 @@ abbrev Wow2Vert (m : ℕ) := Unit ⊕ (Fin m × Bool) ⊕ Fin 3 ⊕ Fin (2 * m +
 /-- Adjacency of `wow2Family m`. -/
 def wow2FamilyAdj (m : ℕ) (x y : Wow2Vert m) : Prop :=
   x ≠ y ∧ match x, y with
-    | Sum.inl (), Sum.inr (Sum.inl _) => True
-    | Sum.inr (Sum.inl _), Sum.inl () => True
-    | Sum.inl (), Sum.inr (Sum.inr (Sum.inl _)) => True
-    | Sum.inr (Sum.inr (Sum.inl _)), Sum.inl () => True
+    | Sum.inl _, Sum.inr (Sum.inl _) => True
+    | Sum.inr (Sum.inl _), Sum.inl _ => True
+    | Sum.inl _, Sum.inr (Sum.inr (Sum.inl _)) => True
+    | Sum.inr (Sum.inr (Sum.inl _)), Sum.inl _ => True
     | Sum.inr (Sum.inl p), Sum.inr (Sum.inl q) => p.1 = q.1
     | Sum.inr (Sum.inr _), Sum.inr (Sum.inr _) => True
     | _, _ => False
 
-instance (m : ℕ) : DecidableRel (wow2FamilyAdj m) := by
-  intro x y
-  unfold wow2FamilyAdj
-  rcases x with ⟨⟩ | p | j | r <;> rcases y with ⟨⟩ | q | k | s <;> exact inferInstance
+instance (m : ℕ) : DecidableRel (wow2FamilyAdj m) :=
+  fun x y => by
+    unfold wow2FamilyAdj
+    cases x with
+    | inl _ => cases y with
+      | inl _ => exact inferInstance
+      | inr y => cases y with
+        | inl _ => exact inferInstance
+        | inr y => cases y <;> exact inferInstance
+    | inr x => cases x with
+      | inl _ => cases y with
+        | inl _ => exact inferInstance
+        | inr y => cases y with
+          | inl _ => exact inferInstance
+          | inr y => cases y <;> exact inferInstance
+      | inr x => cases x <;> cases y with
+        | inl _ => exact inferInstance
+        | inr y => cases y with
+          | inl _ => exact inferInstance
+          | inr y => cases y <;> exact inferInstance
 
 /-- Infinite family of connected graphs refuting WOWII Conjecture 402 with unbounded gap. -/
 @[reducible] def wow2Family (m : ℕ) : SimpleGraph (Wow2Vert m) where
   Adj := wow2FamilyAdj m
-  symm := ⟨by
-    intro x y ⟨hne, h⟩
-    refine ⟨hne.symm, ?_⟩
-    rcases x with ⟨⟩ | p | j | r <;> rcases y with ⟨⟩ | q | k | s <;>
-      first | trivial | exact h.symm⟩
+  symm := ⟨fun x y =>
+    Sum.casesOn (motive := fun x => wow2FamilyAdj m x y → wow2FamilyAdj m y x) x
+      (fun u => Sum.casesOn (motive := fun y => wow2FamilyAdj m (Sum.inl u) y → wow2FamilyAdj m y (Sum.inl u)) y
+        (fun _ h => ⟨h.1.symm, False.elim h.2⟩)
+        (fun y => Sum.casesOn (motive := fun y => wow2FamilyAdj m (Sum.inl u) (Sum.inr y) → wow2FamilyAdj m (Sum.inr y) (Sum.inl u)) y
+          (fun _ h => ⟨h.1.symm, trivial⟩)
+          (fun s => Sum.casesOn (motive := fun s => wow2FamilyAdj m (Sum.inl u) (Sum.inr (Sum.inr s)) → wow2FamilyAdj m (Sum.inr (Sum.inr s)) (Sum.inl u)) s
+            (fun _ h => ⟨h.1.symm, trivial⟩)
+            (fun _ h => ⟨h.1.symm, False.elim h.2⟩))))
+      (fun x => Sum.casesOn (motive := fun x => wow2FamilyAdj m (Sum.inr x) y → wow2FamilyAdj m y (Sum.inr x)) x
+        (fun p => Sum.casesOn (motive := fun y => wow2FamilyAdj m (Sum.inr (Sum.inl p)) y → wow2FamilyAdj m y (Sum.inr (Sum.inl p))) y
+          (fun _ h => ⟨h.1.symm, trivial⟩)
+          (fun y => Sum.casesOn (motive := fun y => wow2FamilyAdj m (Sum.inr (Sum.inl p)) (Sum.inr y) → wow2FamilyAdj m (Sum.inr y) (Sum.inr (Sum.inl p))) y
+            (fun _ h => ⟨h.1.symm, h.2.symm⟩)
+            (fun _ h => ⟨h.1.symm, False.elim h.2⟩)))
+        (fun s => Sum.casesOn (motive := fun s => wow2FamilyAdj m (Sum.inr (Sum.inr s)) y → wow2FamilyAdj m y (Sum.inr (Sum.inr s))) s
+          (fun j => Sum.casesOn (motive := fun y => wow2FamilyAdj m (Sum.inr (Sum.inr (Sum.inl j))) y → wow2FamilyAdj m y (Sum.inr (Sum.inr (Sum.inl j)))) y
+            (fun _ h => ⟨h.1.symm, trivial⟩)
+            (fun y => Sum.casesOn (motive := fun y => wow2FamilyAdj m (Sum.inr (Sum.inr (Sum.inl j))) (Sum.inr y) → wow2FamilyAdj m (Sum.inr y) (Sum.inr (Sum.inr (Sum.inl j)))) y
+              (fun _ h => ⟨h.1.symm, False.elim h.2⟩)
+              (fun s2 => Sum.casesOn (motive := fun s2 => wow2FamilyAdj m (Sum.inr (Sum.inr (Sum.inl j))) (Sum.inr (Sum.inr s2)) → wow2FamilyAdj m (Sum.inr (Sum.inr s2)) (Sum.inr (Sum.inr (Sum.inl j)))) s2
+                (fun _ h => ⟨h.1.symm, trivial⟩)
+                (fun _ h => ⟨h.1.symm, trivial⟩))))
+          (fun r => Sum.casesOn (motive := fun y => wow2FamilyAdj m (Sum.inr (Sum.inr (Sum.inr r))) y → wow2FamilyAdj m y (Sum.inr (Sum.inr (Sum.inr r)))) y
+            (fun _ h => ⟨h.1.symm, False.elim h.2⟩)
+            (fun y => Sum.casesOn (motive := fun y => wow2FamilyAdj m (Sum.inr (Sum.inr (Sum.inr r))) (Sum.inr y) → wow2FamilyAdj m (Sum.inr y) (Sum.inr (Sum.inr (Sum.inr r)))) y
+              (fun _ h => ⟨h.1.symm, False.elim h.2⟩)
+              (fun s2 => Sum.casesOn (motive := fun s2 => wow2FamilyAdj m (Sum.inr (Sum.inr (Sum.inr r))) (Sum.inr (Sum.inr s2)) → wow2FamilyAdj m (Sum.inr (Sum.inr s2)) (Sum.inr (Sum.inr (Sum.inr r)))) s2
+                (fun _ h => ⟨h.1.symm, trivial⟩)
+                (fun _ h => ⟨h.1.symm, trivial⟩))))))⟩
   loopless := ⟨fun _ h => h.1 rfl⟩
 
 instance (m : ℕ) : DecidableRel (wow2Family m).Adj :=
