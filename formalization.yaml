@@ -96,7 +96,7 @@ automation:
 fidelity:
   divergences: >-
     Definitions of kDominationNumber, totalDominationNumber, indepDominationNumber, and
-    saturationNumber are reproduced verbatim in OpenConjectureProofs.Defs to keep the repository
+    saturationNumber are reproduced verbatim in Challenge.lean and Solution.lean to keep the repository
     self-contained on Mathlib v4.36.0 without external dependencies. Partial-regime and universal
     ratio theorems are explicitly stated as such in Challenge.lean.
 

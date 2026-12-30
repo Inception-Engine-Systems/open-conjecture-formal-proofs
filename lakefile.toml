@@ -8,9 +8,6 @@ scope = "leanprover-community"
 rev = "v4.36.0"
 
 [[lean_lib]]
-name = "OpenConjectureProofs"
-
-[[lean_lib]]
 name = "Challenge"
 
 [[lean_lib]]
