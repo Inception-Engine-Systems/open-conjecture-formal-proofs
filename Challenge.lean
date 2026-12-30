@@ -20,24 +20,30 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Data.Nat.Choose.Central
-public import Mathlib.Data.Nat.Prime.Basic
-public import Mathlib.Data.Nat.Prime.Infinite
-public import Mathlib.Data.Set.Card
-public import Mathlib.NumberTheory.ArithmeticFunction.Defs
-public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.Order.Lattice.Nat
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 
 /-!
-# Open Conjecture Formal Proofs (Lean 4.36.0)
+# Infinite Unbounded-Violation Refutation of WOWII Conjecture 402 and Regular-Graph Bounds for TxGraffiti Conjecture 3
 
-Self-contained Mathlib-only formal disproofs, infinite counterexample families, universal
-structural bounds, and number-theoretic obstructions targeting open problems from Written on the
-Wall II (Graffiti.pc), TxGraffiti, OEIS, and Erdos Problems.
+Self-contained Mathlib-only Lean 4.36.0 formalization of two focused graph-domination results:
+
+1. **Written on the Wall II Conjecture 402 (`wow2Family_conjecture402_invariants`,
+   `wow2_conjecture402_unbounded_violation`, `not_wow2_conjecture402`)**:
+   Whereas prior finite counterexamples on 11 vertices (`formal-conjectures#10209` / `#10214`)
+   refuted Conjecture 402 with deficit `1`, the infinite connected parametric family
+   `wow2Family m` (`m ≥ 1`) satisfies `|V| = 4m + 5`, `δ = 2` with `0` isolates in `A_δ`,
+   `Δ = 2m + 4` with `0` vertices having a unique neighbor in `A_Δ`, `γ_t ≤ 2`, and `γ₂ ≥ m + 3`.
+   Consequently, for every `N : ℕ`, there exists a finite connected graph violating the full
+   Conjecture 402 right-hand side by strictly more than `N`.
+
+2. **TxGraffiti Conjecture 3 (`tx_graffiti_conjecture_3_deg_one`,
+   `tx_graffiti_3_universal_ratio_bound`)**:
+   Prior finite 3-regular counterexamples (`formal-conjectures#6737`) showed that `i(G) ≤ μ*(G)`
+   can fail with `i(G) = 16 > μ*(G) = 15`. We prove the universal regular-graph bound
+   `r · i(G) ≤ (2r - 1) · μ*(G)` for every finite `r`-regular graph (`r ≥ 1`), showing that
+   `i(G) / μ*(G) ≤ 2 - 1/r < 2`, and prove the sharp `r = 1` case `i(G) ≤ μ*(G)`.
 -/
 
 @[expose] public section
@@ -194,8 +200,39 @@ instance (m : ℕ) : DecidableRel (wow2Family m).Adj :=
   inferInstanceAs (DecidableRel (wow2FamilyAdj m))
 
 
-/-- Complete formal refutation of Written on the Wall II Conjecture 402 via a 13-vertex connected
-friendship-clique bridge counterexample (`gamma_2 = 5 > 4 = 2 * (0 + 0 + 2)`). -/
+/-- Exact WOWII Conjecture 402 invariants for the infinite connected family `wow2Family m`
+(`m ≥ 1`): `|V| > 2`, zero isolates among minimum-degree vertices `A_δ`, zero vertices with a
+unique neighbor among maximum-degree vertices `A_Δ`, `γ_t ≤ 2`, and `γ₂ ≥ m + 3`. -/
+theorem wow2Family_conjecture402_invariants (m : ℕ) (hm : 1 ≤ m) :
+    (wow2Family m).Connected ∧
+    2 < Fintype.card (Wow2Vert m) ∧
+    (let Ad := Finset.univ.filter fun v : Wow2Vert m =>
+        (wow2Family m).degree v = (wow2Family m).minDegree
+     (Ad.filter fun v => ∀ u ∈ Ad, ¬ (wow2Family m).Adj v u).card = 0) ∧
+    (let AD := Finset.univ.filter fun v : Wow2Vert m =>
+        (wow2Family m).degree v = (wow2Family m).maxDegree
+     (Finset.univ.filter fun v => (AD.filter ((wow2Family m).Adj v)).card = 1).card = 0) ∧
+    totalDominationNumber (wow2Family m) ≤ 2 ∧
+    m + 3 ≤ kDominationNumber (wow2Family m) 2 := by
+  sorry
+
+/-- For every `N : ℕ`, there exists a finite connected graph on more than 2 vertices whose
+2-domination number exceeds the full Written on the Wall II Conjecture 402 right-hand side by
+strictly more than `N`. -/
+theorem wow2_conjecture402_unbounded_violation (N : ℕ) :
+    ∃ (α : Type) (_ : Fintype α) (_ : DecidableEq α)
+      (G : SimpleGraph α) (_ : DecidableRel G.Adj),
+      G.Connected ∧ 2 < Fintype.card α ∧
+      let Ad := Finset.univ.filter fun v => G.degree v = G.minDegree
+      let AD := Finset.univ.filter fun v => G.degree v = G.maxDegree
+      2 * ((Ad.filter fun v => ∀ u ∈ Ad, ¬ G.Adj v u).card +
+        (Finset.univ.filter fun v => (AD.filter (G.Adj v)).card = 1).card +
+        totalDominationNumber G) + N < kDominationNumber G 2 := by
+  sorry
+
+/-- Complete formal refutation of Written on the Wall II Conjecture 402 (matching the statement
+in `FormalConjectures/WrittenOnTheWallII/GraphConjecture402.lean`), deduced directly from
+`wow2_conjecture402_unbounded_violation 0`. -/
 theorem not_wow2_conjecture402 :
     ¬ (∀ (α : Type) [Fintype α] [DecidableEq α]
         (G : SimpleGraph α) [DecidableRel G.Adj],
@@ -207,15 +244,7 @@ theorem not_wow2_conjecture402 :
           totalDominationNumber G)) := by
   sorry
 
-/-- Infinite parametric family demonstrating unbounded growth of 2-domination (`gamma_2 >= m + 1`)
-under constant total domination (`gamma_t <= 2`) for all connected `wow2Family m` (`m >= 1`). -/
-theorem wow2Family_unbounded_domination_gap (m : ℕ) (hm : 1 ≤ m) :
-    (wow2Family m).Connected ∧
-    totalDominationNumber (wow2Family m) ≤ 2 ∧
-    m + 1 ≤ kDominationNumber (wow2Family m) 2 := by
-  sorry
-
-/-- Complete proof of TxGraffiti Conjecture 3 (`i(G) <= mu*(G)`) for all 1-regular finite graphs. -/
+/-- Complete proof of TxGraffiti Conjecture 3 (`i(G) ≤ μ*(G)`) for all 1-regular finite graphs. -/
 theorem tx_graffiti_conjecture_3_deg_one {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (hReg : ∀ v : V, G.degree v = 1) :
@@ -223,52 +252,11 @@ theorem tx_graffiti_conjecture_3_deg_one {V : Type*} [Fintype V] [DecidableEq V]
   sorry
 
 /-- Universal factor-2 ratio bound for TxGraffiti Conjecture 3 across all r-regular finite graphs
-(`r >= 1`): `r * i(G) <= (2r - 1) * mu*(G)`. -/
+(`r ≥ 1`): `r * i(G) ≤ (2r - 1) * μ*(G)`. -/
 theorem tx_graffiti_3_universal_ratio_bound {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (r : ℕ) (hReg : ∀ v : V, G.degree v = r) (hr : 1 ≤ r) :
     r * indepDominationNumber G ≤ (2 * r - 1) * saturationNumber G := by
-  sorry
-
-/-- Complete proof of Written on the Wall II Conjecture 392e in the Konig minimum-degree-1 regime
-(covering all nontrivial finite trees and minimum-degree-1 bipartite graphs). -/
-theorem wow2_392e_of_minDegree_one_and_konig {α : Type*} [Fintype α] [DecidableEq α]
-    (G : SimpleGraph α) [DecidableRel G.Adj]
-    (hmin : G.minDegree = 1)
-    (C : Finset α) (hVC : ∀ u v : α, G.Adj u v → u ∈ C ∨ v ∈ C)
-    (muG muNA2 : ℕ) (hKonig : C.card ≤ muG) :
-    let Ad := Finset.univ.filter fun v : α => G.degree v = G.minDegree
-    kDominationNumber G 2 ≤ muG + muNA2 + Ad.card := by
-  sorry
-
-/-- Complete prime-power obstruction for OEIS A076495: `sigma_1(p^k) mod p^k != 5` for every prime
-`p` and exponent `k`. -/
-theorem oeis_a76495_prime_power_obstruction (p k : ℕ) (hp : Nat.Prime p) :
-    ((ArithmeticFunction.sigma 1) (p ^ k)) % (p ^ k) ≠ 5 := by
-  sorry
-
-/-- Complete proof of the known human frontier (`1 <= t <= 4`) of Erdos Problem 849 via
-`a in {2, 6, 120, 3003}`. -/
-theorem erdos_849_frontier_t_le_four (t : ℕ) (ht1 : 1 ≤ t) (ht4 : t ≤ 4) :
-    ∃ a : ℕ, {n : ℕ | ∃ k ≥ 1, 2 * k ≤ n ∧ Nat.choose n k = a}.ncard = t := by
-  sorry
-
-/-- Complete proof of Erdos Problem 1094 for `k = 1` (`n >= 2`) and `k = 2` (`n >= 4`), together
-with certified sporadic exceptions `(7, 3)` and `(13, 4)`. -/
-theorem erdos_1094_k_one_and_two_zero_exceptions :
-    (∀ n : ℕ, 2 ≤ n → (n.choose 1).minFac ≤ max (n / 1) 1) ∧
-    (∀ n : ℕ, 4 ≤ n → (n.choose 2).minFac ≤ max (n / 2) 2) ∧
-    ((7 : ℕ).choose 3).minFac > max (7 / 3) 3 ∧
-    ((13 : ℕ).choose 4).minFac > max (13 / 4) 4 := by
-  sorry
-
-/-- Complete proof of Erdos Problem 383 at `k = 0` and exact negative-Pell prime reduction
-(`p^2 + 1 = 2y^2`) at `k = 1`. -/
-theorem erdos_383_k0_and_k1_pell_reduction :
-    (∀ N : ℕ, ∃ p ≥ N, Nat.Prime p ∧ ∀ q : ℕ, Nat.Prime q → q ∣ p ^ 2 → q ≤ p) ∧
-    (∀ p y : ℕ, Nat.Prime p → 2 < p → 1 ≤ y → p ^ 2 + 1 = 2 * y ^ 2 →
-      p ∣ p ^ 2 * (p ^ 2 + 1) ∧
-      ∀ q : ℕ, Nat.Prime q → q ∣ p ^ 2 * (p ^ 2 + 1) → q ≤ p) := by
   sorry
 
 end OpenConjectureProofs

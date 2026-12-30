@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Open Conjecture Formal Proofs (Lean 4.36.0)"
+title: "Unbounded-Violation Refutation of WOWII Conjecture 402 and Regular-Graph Bounds for TxGraffiti Conjecture 3"
 message: "If you use or cite these Lean 4 formal proofs and disproofs, please cite this repository."
 type: software
 authors:
@@ -10,12 +10,12 @@ authors:
 repository-code: "https://github.com/Inception-Engine-Systems/open-conjecture-formal-proofs"
 url: "https://inceptionengine.systems"
 license: "Apache-2.0"
-version: "0.1.0"
-date-released: "2026-12-29"
+version: "0.2.0"
+date-released: "2026-12-30"
 keywords:
   - "lean4"
   - "formal-verification"
   - "mathlib"
-  - "open-conjectures"
   - "graph-theory"
-  - "number-theory"
+  - "domination-number"
+  - "matching-saturation"

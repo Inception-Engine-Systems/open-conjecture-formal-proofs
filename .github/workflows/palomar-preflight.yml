@@ -2,7 +2,7 @@ name: Palomar Preflight
 
 on:
   push:
-    branches: [main]
+    branches: [main, palomar-v2-focused]
   workflow_dispatch:
 
 jobs:
