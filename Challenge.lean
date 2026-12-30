@@ -33,11 +33,11 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 
 /-!
-# Challenge Statements
+# Open Conjecture Formal Proofs (Lean 4.36.0)
 
-Self-contained Mathlib-only statement of record for formal disproofs, infinite counterexample
-families, universal structural bounds, and number-theoretic obstructions targeting open problems
-from Written on the Wall II (Graffiti.pc), TxGraffiti, OEIS, and Erdos Problems.
+Self-contained Mathlib-only formal disproofs, infinite counterexample families, universal
+structural bounds, and number-theoretic obstructions targeting open problems from Written on the
+Wall II (Graffiti.pc), TxGraffiti, OEIS, and Erdos Problems.
 -/
 
 @[expose] public section
@@ -151,7 +151,6 @@ instance (m : ℕ) : DecidableRel (wow2FamilyAdj m) := by
 
 instance (m : ℕ) : DecidableRel (wow2Family m).Adj :=
   inferInstanceAs (DecidableRel (wow2FamilyAdj m))
-
 
 
 /-- Complete formal refutation of Written on the Wall II Conjecture 402 via a 13-vertex connected

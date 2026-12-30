@@ -33,10 +33,11 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 
 /-!
-# Solution
+# Open Conjecture Formal Proofs (Lean 4.36.0)
 
-Zero-`sorry`, zero-`native_decide`, standard-axiom (`propext`, `Classical.choice`, `Quot.sound`)
-proofs of all 9 principal theorems in `Challenge.lean`.
+Self-contained Mathlib-only formal disproofs, infinite counterexample families, universal
+structural bounds, and number-theoretic obstructions targeting open problems from Written on the
+Wall II (Graffiti.pc), TxGraffiti, OEIS, and Erdos Problems.
 -/
 
 @[expose] public section
@@ -115,6 +116,42 @@ instance {α : Type*} [Fintype α] [DecidableEq α]
 noncomputable def saturationNumber {α : Type*} [Fintype α] [DecidableEq α]
     (G : SimpleGraph α) : ℕ :=
   sInf {n | ∃ M : Finset (Sym2 α), IsMaximalEdgeMatching G M ∧ M.card = n}
+
+
+/-- Vertex type of the infinite parametric counterexample family `wow2Family m`:
+hub `Unit`, `m` triangle pairs `Fin m × Bool`, 3 bridge clique vertices `Fin 3`,
+and `2m + 1` internal clique vertices `Fin (2 * m + 1)`. -/
+abbrev Wow2Vert (m : ℕ) := Unit ⊕ (Fin m × Bool) ⊕ Fin 3 ⊕ Fin (2 * m + 1)
+
+/-- Adjacency of `wow2Family m`. -/
+def wow2FamilyAdj (m : ℕ) (x y : Wow2Vert m) : Prop :=
+  x ≠ y ∧ match x, y with
+    | Sum.inl (), Sum.inr (Sum.inl _) => True
+    | Sum.inr (Sum.inl _), Sum.inl () => True
+    | Sum.inl (), Sum.inr (Sum.inr (Sum.inl _)) => True
+    | Sum.inr (Sum.inr (Sum.inl _)), Sum.inl () => True
+    | Sum.inr (Sum.inl p), Sum.inr (Sum.inl q) => p.1 = q.1
+    | Sum.inr (Sum.inr _), Sum.inr (Sum.inr _) => True
+    | _, _ => False
+
+instance (m : ℕ) : DecidableRel (wow2FamilyAdj m) := by
+  intro x y
+  unfold wow2FamilyAdj
+  rcases x with ⟨⟩ | p | j | r <;> rcases y with ⟨⟩ | q | k | s <;> exact inferInstance
+
+/-- Infinite family of connected graphs refuting WOWII Conjecture 402 with unbounded gap. -/
+@[reducible] def wow2Family (m : ℕ) : SimpleGraph (Wow2Vert m) where
+  Adj := wow2FamilyAdj m
+  symm := ⟨by
+    intro x y ⟨hne, h⟩
+    refine ⟨hne.symm, ?_⟩
+    rcases x with ⟨⟩ | p | j | r <;> rcases y with ⟨⟩ | q | k | s <;>
+      first | trivial | exact h.symm⟩
+  loopless := ⟨fun _ h => h.1 rfl⟩
+
+instance (m : ℕ) : DecidableRel (wow2Family m).Adj :=
+  inferInstanceAs (DecidableRel (wow2FamilyAdj m))
+
 
 -- ============================================================================
 -- 1. Formal Disproof of Open WOWII Conjecture 402 + Unbounded-Deficit Family
@@ -350,39 +387,6 @@ theorem not_wow2_conjecture402 :
   have hk2 := five_le_wow2Witness13_kDominationNumber
   omega
 
-/-- Vertex type of the infinite parametric counterexample family `wow2Family m`:
-hub `Unit`, `m` triangle pairs `Fin m × Bool`, 3 bridge clique vertices `Fin 3`,
-and `2m + 1` internal clique vertices `Fin (2 * m + 1)`. -/
-abbrev Wow2Vert (m : ℕ) := Unit ⊕ (Fin m × Bool) ⊕ Fin 3 ⊕ Fin (2 * m + 1)
-
-/-- Adjacency of `wow2Family m`. -/
-def wow2FamilyAdj (m : ℕ) (x y : Wow2Vert m) : Prop :=
-  x ≠ y ∧ match x, y with
-    | Sum.inl (), Sum.inr (Sum.inl _) => True
-    | Sum.inr (Sum.inl _), Sum.inl () => True
-    | Sum.inl (), Sum.inr (Sum.inr (Sum.inl _)) => True
-    | Sum.inr (Sum.inr (Sum.inl _)), Sum.inl () => True
-    | Sum.inr (Sum.inl p), Sum.inr (Sum.inl q) => p.1 = q.1
-    | Sum.inr (Sum.inr _), Sum.inr (Sum.inr _) => True
-    | _, _ => False
-
-instance (m : ℕ) : DecidableRel (wow2FamilyAdj m) := by
-  intro x y
-  unfold wow2FamilyAdj
-  rcases x with ⟨⟩ | p | j | r <;> rcases y with ⟨⟩ | q | k | s <;> exact inferInstance
-
-/-- Infinite family of connected graphs refuting WOWII Conjecture 402 with unbounded gap. -/
-@[reducible] def wow2Family (m : ℕ) : SimpleGraph (Wow2Vert m) where
-  Adj := wow2FamilyAdj m
-  symm := ⟨by
-    intro x y ⟨hne, h⟩
-    refine ⟨hne.symm, ?_⟩
-    rcases x with ⟨⟩ | p | j | r <;> rcases y with ⟨⟩ | q | k | s <;>
-      first | trivial | exact h.symm⟩
-  loopless := ⟨fun _ h => h.1 rfl⟩
-
-instance (m : ℕ) : DecidableRel (wow2Family m).Adj :=
-  inferInstanceAs (DecidableRel (wow2FamilyAdj m))
 
 /-- **Unbounded 2-Domination Growth vs Constant Total Domination (`γ_t ≤ 2`, `γ₂ ≥ m + 1`)**:
 For every `m ≥ 1`, `wow2Family m` is connected and has `totalDominationNumber ≤ 2`, while
