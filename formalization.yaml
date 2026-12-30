@@ -83,7 +83,7 @@ automation:
     - method: "agent"
       models:
         - "Gemini"
-      framework: "Antigravity"
+      framework: "Inception Engine Systems (Antigravity)"
       tool_setup: "Lean 4.36.0, Mathlib v4.36.0, leanchecker --fresh, Python witness synthesis, and GitHub Actions Palomar preflight"
       cost:
         wall_time: "1 day"
@@ -157,4 +157,4 @@ alignment:
       status: "partial"
       note: "Proves k = 0 unconditionally and the negative-Pell reduction at k = 1."
 
-acknowledgements: "Built with Lean 4.36.0 and Mathlib v4.36.0."
+acknowledgements: "Developed and verified by Inception Engine Systems (https://inceptionengine.systems). Built with Lean 4.36.0 and Mathlib v4.36.0."

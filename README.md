@@ -27,3 +27,7 @@ lake env leanchecker --fresh Solution
 ## Palomar Preflight
 
 This repository carries `comparator.json`, `formalization.yaml` (v0.4), and `.github/workflows/palomar-preflight.yml` pinned to `PalomarRegistry/PalomarSubmission@e6254aed82dfc3bace3b4a7109c2c29a1cca56e8`.
+
+## Organization & Attribution
+
+Maintained by [Inception Engine Systems](https://inceptionengine.systems) (`Inception-Engine-Systems/open-conjecture-formal-proofs`). See `CITATION.cff` and `formalization.yaml` for citation and provenance metadata.
